@@ -1,6 +1,7 @@
 import React, { Component } from 'react';
 import { Pressable, Text, View, StyleSheet } from 'react-native';
 import { TextInput } from 'react-native-web';
+import { db, auth } from '../firebase/config';
 
 
 class Register extends Component {
@@ -10,7 +11,27 @@ class Register extends Component {
       email: "",
       userName: "",
       password: "",
+      error: ""
     };
+  }
+  onSubmit(email, password){
+
+    auth.createUserWithEmailAndPassword(email, password)
+    .then( response => {
+      console.log(response);
+      this.setState({registered: true});
+      db.collection("users").add({
+        email: auth.currentUser.email,
+        name: this.state.userName,
+        createdAt: Date.now(),
+      })
+      .then( r => console.log(r))
+      .catch( e => console.log(e))
+      this. props.navigation.navigate("Login")
+    })
+    .catch(error => {
+      console.log(error);
+    })
   }
   render() {
     return (
@@ -21,11 +42,11 @@ class Register extends Component {
         <TextInput  style={styles.input} placeholder='Email' keyboardType='email-adress' value={this.state.email} onChangeText={(text) => this.setState({ email: text })} />
         <TextInput style={styles.input} placeholder='Nombre de usuario' value={this.state.userName} onChangeText={(text) => this.setState({ userName: text })} />
         <TextInput style={styles.input} placeholder="Contraseña" secureTextEntry={true} value={this.state.password} onChangeText={(text) => this.setState({ password: text })} />
-        <Pressable style={styles.button} onPress={this.onSubmit}>
+        <Pressable style={styles.button} onPress={this.onSubmit(this.state.email, this.state.password)}>
           <Text style={styles.buttonText}>Registrate</Text>
         </Pressable>
         <Pressable
-          onPress={() => props.navigation.navigate("Login")}>
+          onPress={() => this.props.navigation.navigate("Login")}>
           <Text> Ir a Login</Text>
         </Pressable>
 
